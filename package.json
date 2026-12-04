@@ -1,0 +1,15 @@
+{
+  "name": "douyin-search-studio",
+  "version": "1.0.0",
+  "description": "High-performance Douyin search & inline playback studio powered by douyin-open-cli",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server/index.js",
+    "dev": "node --watch src/server/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

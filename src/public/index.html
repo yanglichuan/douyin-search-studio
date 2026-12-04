@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Douyin Search Studio — 抖音高速搜索与页内播放台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-red"></div>
+    <div class="orb orb-cyan"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">Douyin Search Studio</h1>
+          <p class="brand-subtitle">官方 CLI 驱动 · 多维精筛 · 页内直播</p>
+        </div>
+      </div>
+
+      <form class="search-form" id="searchForm" role="search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          id="keywordInput"
+          type="search"
+          placeholder="搜索抖音视频、图文、创作者… (按 / 聚焦)"
+          autocomplete="off"
+          maxlength="100"
+          aria-label="搜索关键词"
+        />
+        <button type="submit" class="btn btn-primary search-submit">搜索</button>
+      </form>
+
+      <div class="topbar-actions">
+        <span class="status-pill" id="authStatusPill" title="douyin-open-cli 登录状态">检测登录态…</span>
+        <button class="btn btn-ghost" id="exportJsonBtn" type="button" title="导出当前筛选结果为 JSON">导出 JSON</button>
+        <button class="btn btn-ghost" id="clearCacheBtn" type="button" title="清空服务端缓存">清缓存</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Preset Topics & History -->
+    <section class="presets-bar" aria-label="热门预设与搜索历史">
+      <div class="chip-group" id="presetChips">
+        <span class="chip-label">精选预设</span>
+        <button type="button" class="chip" data-keyword="勾股定理">勾股定理</button>
+        <button type="button" class="chip" data-keyword="AI编程">AI编程</button>
+        <button type="button" class="chip" data-keyword="效率工具">效率工具</button>
+        <button type="button" class="chip" data-keyword="物理科普">物理科普</button>
+        <button type="button" class="chip" data-keyword="极简桌面">极简桌面</button>
+        <button type="button" class="chip" data-keyword="前端动画">前端动画</button>
+      </div>
+      <div class="chip-group" id="historyChips" hidden></div>
+    </section>
+
+    <!-- Multi-dimensional Filter Dock -->
+    <section class="filter-dock" aria-label="多维搜索过滤器">
+      <div class="filter-row primary-filters">
+        <div class="segmented" id="modeTabs" role="tablist" aria-label="搜索类型">
+          <button type="button" class="seg-btn active" data-mode="all" role="tab" aria-selected="true">综合</button>
+          <button type="button" class="seg-btn" data-mode="video" role="tab" aria-selected="false">视频</button>
+          <button type="button" class="seg-btn" data-mode="image-text" role="tab" aria-selected="false">图文</button>
+          <button type="button" class="seg-btn" data-mode="users" role="tab" aria-selected="false">用户</button>
+        </div>
+
+        <div class="filter-controls">
+          <label class="select-field" id="sortField">
+            <span>热度排序</span>
+            <select id="sortTypeSelect">
+              <option value="0">综合排序</option>
+              <option value="1">最多点赞 🔥</option>
+              <option value="2">最新发布 🕒</option>
+            </select>
+          </label>
+
+          <label class="select-field" id="publishTimeField">
+            <span>发布时间</span>
+            <select id="publishTimeSelect">
+              <option value="0">不限时间</option>
+              <option value="1">24 小时内</option>
+              <option value="7">近 7 天</option>
+              <option value="180">近半年</option>
+            </select>
+          </label>
+
+          <label class="select-field" id="durationField">
+            <span>视频时长</span>
+            <select id="durationSelect">
+              <option value="">不限时长</option>
+              <option value="0">1 分钟以内</option>
+              <option value="1~5">1–5 分钟</option>
+              <option value="5~10000">5 分钟以上</option>
+            </select>
+          </label>
+
+          <label class="select-field">
+            <span>每页条数</span>
+            <select id="pageCountSelect">
+              <option value="5">5 条</option>
+              <option value="10" selected>10 条</option>
+              <option value="15">15 条</option>
+              <option value="20">20 条</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-row secondary-filters">
+        <div class="like-presets" id="minLikesGroup" aria-label="最低点赞过滤">
+          <span class="mini-label">最低赞数</span>
+          <button type="button" class="mini-chip active" data-likes="0">全部</button>
+          <button type="button" class="mini-chip" data-likes="100">≥ 100</button>
+          <button type="button" class="mini-chip" data-likes="1000">≥ 1k</button>
+          <button type="button" class="mini-chip" data-likes="10000">≥ 1w</button>
+          <button type="button" class="mini-chip" data-likes="100000">≥ 10w</button>
+          <input
+            type="number"
+            id="customMinLikes"
+            class="mini-input"
+            min="0"
+            step="100"
+            placeholder="自定义"
+            aria-label="自定义最低点赞数"
+          />
+        </div>
+
+        <div class="local-tools">
+          <input
+            type="search"
+            id="localKeywordInput"
+            class="mini-search"
+            placeholder="结果内秒筛（标题 / 作者 / 话题）"
+            aria-label="结果内二次过滤"
+          />
+
+          <select id="clientSortSelect" class="mini-select" aria-label="本地二次排序">
+            <option value="default">接口顺序</option>
+            <option value="likes-desc">赞数高→低</option>
+            <option value="time-desc">发布最新</option>
+          </select>
+
+          <label class="toggle-pill">
+            <input type="checkbox" id="bookmarksOnlyToggle" />
+            <span>仅看收藏</span>
+          </label>
+
+          <label class="toggle-pill">
+            <input type="checkbox" id="autoLoadToggle" checked />
+            <span>自动续载</span>
+          </label>
+
+          <button type="button" class="btn btn-subtle" id="resetFiltersBtn">重置筛选</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Performance & Result Telemetry -->
+    <section class="telemetry-bar" aria-live="polite">
+      <div class="telemetry-left" id="resultSummary">准备就绪，正在自动加载…</div>
+      <div class="telemetry-right" id="perfMetrics"></div>
+    </section>
+
+    <!-- Error Banner -->
+    <div class="alert-banner" id="errorBanner" hidden role="alert"></div>
+
+    <!-- Results Grid -->
+    <section class="results-grid" id="resultsGrid" aria-label="搜索结果列表"></section>
+
+    <!-- Infinite Scroll Sentinel & Load More -->
+    <div class="load-more-area" id="loadMoreArea">
+      <div id="scrollSentinel" class="scroll-sentinel" aria-hidden="true"></div>
+      <button type="button" class="btn btn-outline" id="loadMoreBtn" hidden>加载下一页</button>
+      <p class="end-note" id="endNote" hidden>已加载全部匹配结果</p>
+    </div>
+  </main>
+
+  <!-- Theater Modal Player -->
+  <div class="modal-backdrop" id="theaterModal" hidden role="dialog" aria-modal="true" aria-labelledby="theaterTitle">
+    <div class="theater-shell">
+      <button type="button" class="modal-close" id="closeTheaterBtn" aria-label="关闭剧场模式">✕</button>
+      <div class="theater-player" id="theaterPlayerWrap"></div>
+      <aside class="theater-sidebar">
+        <div class="theater-author" id="theaterAuthor"></div>
+        <h2 class="theater-title" id="theaterTitle"></h2>
+        <div class="theater-tags" id="theaterTags"></div>
+        <div class="theater-stats" id="theaterStats"></div>
+        <div class="theater-actions">
+          <button type="button" class="btn btn-primary" id="extractTextBtn">提取视频文案</button>
+          <a class="btn btn-outline" id="theaterOriginalLink" href="#" target="_blank" rel="noopener noreferrer">打开抖音原页</a>
+        </div>
+        <div class="transcript-box" id="transcriptBox" hidden>
+          <div class="transcript-head">
+            <span>视频文案</span>
+            <button type="button" class="btn-link" id="copyTranscriptBtn">复制</button>
+          </div>
+          <p class="transcript-content" id="transcriptContent"></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
